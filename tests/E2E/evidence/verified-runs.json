@@ -1,0 +1,460 @@
+{
+  "recorded_utc": "20261208T171859Z",
+  "application_base": "e7cbea53bae88d2540f59a70b09bf0f326f1022e",
+  "webapp_revision": "dc50bc5a5c4006c607579bafa18c48564a951d6e",
+  "authoritative": {
+    "run_id": "j87oyHoELoznZyg75",
+    "suite_id": "jrwzLKHc8JP2oAQyW",
+    "cli_exit": 0,
+    "junit": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "cases": [
+      {
+        "test_case_uuid": "10bfdac7-fa9b-47f9-b1ee-b13d1a9d15cc",
+        "test_case_run_id": "B8faaaeh9J7T5Nzgk",
+        "name": "GUIDE-01 maintain lead details",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-guide",
+          "axelor-crm-guide-lead-details",
+          "crm-reopen-test-lead",
+          "axelor-return-to-list",
+          "axelor-edit-record",
+          "axelor-delete-current-record",
+          "crm-open-opened-leads",
+          "axelor-new-record",
+          "axelor-save-record"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "52405df9-2d24-4201-90a5-1547e57042a1",
+            "status": "Passed",
+            "execution_time_in_seconds": "44"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "2a99f1e1-1a63-415b-8c6f-c88ff676d42f",
+        "test_case_run_id": "t6NNMM3WEXwugPACB",
+        "name": "GUIDE-02 close and reopen a lead",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-guide",
+          "axelor-crm-guide-loss-reset",
+          "crm-reopen-test-lead",
+          "crm-open-closed-leads",
+          "axelor-return-to-list",
+          "axelor-edit-record",
+          "axelor-delete-current-record",
+          "crm-search-opened-leads",
+          "crm-open-lost-reasons",
+          "axelor-new-record",
+          "axelor-save-record"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "1a5ec03f-4623-4877-85ab-deb4a73a145d",
+            "status": "Passed",
+            "execution_time_in_seconds": "101"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "7113ad79-70b5-4a6a-99d0-d2747d5c25bc",
+        "test_case_run_id": "LxMn6Xg6onxhN5LNj",
+        "name": "GUIDE-03 convert a lead into a prospect and contact",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-guide",
+          "axelor-crm-guide-conversion",
+          "axelor-edit-record",
+          "crm-lead-conversion-journey",
+          "axelor-delete-current-record",
+          "crm-open-contacts",
+          "axelor-save-record",
+          "crm-open-all-prospects",
+          "crm-reopen-test-lead",
+          "crm-create-unique-lead",
+          "axelor-return-to-list",
+          "crm-find-closed-leads",
+          "crm-find-opened-leads",
+          "crm-open-opened-leads",
+          "axelor-new-record",
+          "crm-unlink-created-contact"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "0a806ed5-452c-49ec-a61f-36ea075a49f0",
+            "status": "Passed",
+            "execution_time_in_seconds": "276"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "27389d0f-11b4-4174-b477-d3968c56778d",
+        "test_case_run_id": "Hdv6mgijDTyS67c67",
+        "name": "GUIDE-04 schedule and update a lead meeting",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-guide",
+          "axelor-crm-guide-meeting",
+          "crm-reopen-test-lead",
+          "crm-create-unique-lead",
+          "crm-lead-meeting-journey",
+          "axelor-return-to-list",
+          "axelor-edit-record",
+          "crm-open-all-events",
+          "axelor-delete-current-record",
+          "crm-find-opened-leads",
+          "crm-open-opened-leads",
+          "crm-reopen-test-meeting",
+          "axelor-new-record",
+          "axelor-save-record"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "e4eea69b-8982-4966-9c40-3c8c724971c6",
+            "status": "Passed",
+            "execution_time_in_seconds": "138"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "6f33c443-199e-4bd0-9014-e750230ce891",
+        "test_case_run_id": "42YwwyGLGtSKC2TJ3",
+        "name": "TC-03 lead conversion preserves partner and contact details",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-candidate",
+          "axelor-crm-conversion",
+          "axelor-edit-record",
+          "crm-lead-conversion-journey",
+          "axelor-delete-current-record",
+          "crm-open-contacts",
+          "axelor-save-record",
+          "crm-open-all-prospects",
+          "crm-reopen-test-lead",
+          "crm-create-unique-lead",
+          "axelor-return-to-list",
+          "crm-find-closed-leads",
+          "crm-find-opened-leads",
+          "crm-open-opened-leads",
+          "axelor-new-record",
+          "crm-unlink-created-contact"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "624fca2d-8ac4-43e2-b592-de9635d94295",
+            "status": "Passed",
+            "execution_time_in_seconds": "277"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "62d11b20-5b58-4fee-8e07-5f4697cde4cf",
+        "test_case_run_id": "9fYyxk4rK4GWf45BB",
+        "name": "TC-04 lead meeting preserves its association and schedule",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-candidate",
+          "axelor-crm-meeting",
+          "crm-reopen-test-lead",
+          "crm-create-unique-lead",
+          "crm-lead-meeting-journey",
+          "axelor-return-to-list",
+          "axelor-edit-record",
+          "crm-open-all-events",
+          "axelor-delete-current-record",
+          "crm-find-opened-leads",
+          "crm-open-opened-leads",
+          "crm-reopen-test-meeting",
+          "axelor-new-record",
+          "axelor-save-record"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "70f5de12-cd25-41e9-b749-9d7bf76f84fb",
+            "status": "Passed",
+            "execution_time_in_seconds": "137"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "c1e5dacc-a069-4d3a-b07d-af22ee83ff5e",
+        "test_case_run_id": "YTJCDT6XwWT5CJbey",
+        "name": "TC-01 lead edits persist after reopening",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-lead-persistence",
+          "axelor-crm-regression",
+          "crm-reopen-test-lead",
+          "axelor-return-to-list",
+          "axelor-edit-record",
+          "axelor-delete-current-record",
+          "crm-open-opened-leads",
+          "axelor-new-record",
+          "axelor-save-record"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "c529dd8b-ae37-4afe-b46c-875eade60cec",
+            "status": "Passed",
+            "execution_time_in_seconds": "48"
+          }
+        ]
+      },
+      {
+        "test_case_uuid": "9c3faaea-0af6-46cd-9aca-070afab5f6e6",
+        "test_case_run_id": "eMETiRcqkF4WQNmmB",
+        "name": "TC-02 loss requires a reason and reset reopens the lead",
+        "status": "Passed",
+        "labels": [
+          "axelor-crm-loss-reset",
+          "axelor-crm-regression",
+          "crm-reopen-test-lead",
+          "crm-open-closed-leads",
+          "axelor-return-to-list",
+          "axelor-edit-record",
+          "axelor-delete-current-record",
+          "crm-search-opened-leads",
+          "crm-open-lost-reasons",
+          "axelor-new-record",
+          "axelor-save-record"
+        ],
+        "executions": [
+          {
+            "flow_uuid": "508914ac-f186-4258-82b3-9051463b2e99",
+            "status": "Passed",
+            "execution_time_in_seconds": "107"
+          }
+        ]
+      }
+    ],
+    "fixture_after": {
+      "crm_lead": 0,
+      "crm_lost_reason": 0,
+      "base_partner": 0,
+      "ical_event": 0,
+      "crm_opportunity": 0,
+      "crm_process_on_partner": "f",
+      "apps": "base|t|t|en\ncrm|t|t|en",
+      "synthetic_partners": "",
+      "calendar_and_mail_counts": {
+        "base_calendar_configuration": 0,
+        "base_calendar_configuration_calendar_set": 0,
+        "base_calendar_management": 0,
+        "base_calendar_management_calendar_set": 0,
+        "ical_calendar": 0,
+        "message_email_account": 0
+      }
+    },
+    "saved_inventory_after_hosted": {
+      "case_pages": 1,
+      "rule_pages": 1,
+      "cases": [
+        {
+          "name": "GUIDE-01 maintain lead details",
+          "uuid": "10bfdac7-fa9b-47f9-b1ee-b13d1a9d15cc"
+        },
+        {
+          "name": "GUIDE-02 close and reopen a lead",
+          "uuid": "2a99f1e1-1a63-415b-8c6f-c88ff676d42f"
+        },
+        {
+          "name": "GUIDE-03 convert a lead into a prospect and contact",
+          "uuid": "7113ad79-70b5-4a6a-99d0-d2747d5c25bc"
+        },
+        {
+          "name": "GUIDE-04 schedule and update a lead meeting",
+          "uuid": "27389d0f-11b4-4174-b477-d3968c56778d"
+        },
+        {
+          "name": "TC-03 lead conversion preserves partner and contact details",
+          "uuid": "6f33c443-199e-4bd0-9014-e750230ce891"
+        },
+        {
+          "name": "TC-04 lead meeting preserves its association and schedule",
+          "uuid": "62d11b20-5b58-4fee-8e07-5f4697cde4cf"
+        },
+        {
+          "name": "TC-01 lead edits persist after reopening",
+          "uuid": "c1e5dacc-a069-4d3a-b07d-af22ee83ff5e"
+        },
+        {
+          "name": "TC-02 loss requires a reason and reset reopens the lead",
+          "uuid": "9c3faaea-0af6-46cd-9aca-070afab5f6e6"
+        }
+      ],
+      "rules": [
+        "crm-create-unique-lead",
+        "crm-find-closed-leads",
+        "crm-find-opened-leads",
+        "crm-lead-conversion-journey",
+        "crm-lead-meeting-journey",
+        "crm-open-all-events",
+        "crm-open-all-prospects",
+        "crm-open-contacts",
+        "crm-reopen-test-meeting",
+        "crm-unlink-created-contact",
+        "crm-open-closed-leads",
+        "crm-open-lost-reasons",
+        "crm-search-opened-leads",
+        "axelor-delete-current-record",
+        "axelor-edit-record",
+        "axelor-new-record",
+        "axelor-return-to-list",
+        "axelor-save-record",
+        "crm-open-opened-leads",
+        "crm-reopen-test-lead"
+      ]
+    },
+    "unchanged_case_rule_file_sha256": {
+      "tests/E2E/rules/axelor-delete-current-record.txt": "cdc62d08964641274856a7b98e63b77a02b9c44f96164f863d67c3e39b81afba",
+      "tests/E2E/rules/axelor-edit-record.txt": "7c773e08daa3d4b615d4884d64cbca185600cb91f8de816e2a81807ef3e1fe19",
+      "tests/E2E/rules/axelor-new-record.txt": "382dd43984558a88ed97f721940c52549828e43faecb1cb4b17b62413275e9a6",
+      "tests/E2E/rules/axelor-return-to-list.txt": "863b09138d871b66cf2494f7f350378f14bafa8445722f851ae76295d06982dc",
+      "tests/E2E/rules/axelor-save-record.txt": "f98811013bd6e599ff010013d523213f52b6fcce63b597824ef7079bc7527c5f",
+      "tests/E2E/rules/crm-open-closed-leads.txt": "52ade83bd5b19c5e7ad790f4a3e5189677537a57c970ac5246d4f4e367d10ca6",
+      "tests/E2E/rules/crm-open-lost-reasons.txt": "daca44130de2cbcddd997407998b31831fd41b32ad590f6c58da728d2d8d383f",
+      "tests/E2E/rules/crm-open-opened-leads.txt": "88d056bf7143a1c01e99931174626c9b5b6bc05d91c811fb7305310aca237c32",
+      "tests/E2E/rules/crm-reopen-test-lead.txt": "942058992d0d9fa5ffaee2b80b7c18488691b0e47cec0c53884aa4794f021ebc",
+      "tests/E2E/rules/crm-search-opened-leads.txt": "2c28a884dabb6de10468ff7edfb5de3aa0fa4ea282855a9090157ed784f39bc5",
+      "tests/E2E/test-cases/TC-01 lead edits persist after reopening.yaml": "bd168e3e129c0777a4a9e49a39e514a84406733c00b71fc88c987da2de124897",
+      "tests/E2E/test-cases/TC-02 loss requires a reason and reset reopens the lead.yaml": "6911bd52868c78a76b1e0d069969bda15d1e9d3501a261df7d04a023598b52d9",
+      "tests/E2E/guides/test-cases/GUIDE-01 maintain lead details.yaml": "c2de58ac53da345637a3ef842506e7ef6d103abb1d53feb57cc76f86e67f4b6b",
+      "tests/E2E/guides/test-cases/GUIDE-02 close and reopen a lead.yaml": "35efc5d8756bc7d0d49baa4b587d4e7a2e55223ad486599bdd7128ec7f7d85e1",
+      "tests/E2E/guides/test-cases/GUIDE-03 convert a lead into a prospect and contact.yaml": "fe21d572f5315cd3866cc6d7d940480e836788d3d83db0d0b4662ef34ed3affa",
+      "tests/E2E/guides/test-cases/GUIDE-04 schedule and update a lead meeting.yaml": "0d6156dac3abd613625be9f84754997cb166b23c8d86ec89d321cdc355e42aec",
+      "tests/E2E/candidates/rules/crm-create-unique-lead.txt": "a2f08a09e717592478de5df43455e2c597b9749c660a3a7b728f12bb266e4339",
+      "tests/E2E/candidates/rules/crm-find-closed-leads.txt": "ed328a7ac3969b799eb70052191fa331e7f29898d6c70557a481a553f9a8659b",
+      "tests/E2E/candidates/rules/crm-find-opened-leads.txt": "fb475c3d853be0824b0b3991bc7d7c2370c3a19b7b6f0c648a49226880225065",
+      "tests/E2E/candidates/rules/crm-lead-conversion-journey.txt": "90caa6d3ce474849e7898d535a7315aaab629b3b84b7c0c6ff0dad24379fed55",
+      "tests/E2E/candidates/rules/crm-lead-meeting-journey.txt": "f45efcd6135646e5e1b1ddc85b118689545483447acbc37fdd6d7432f286426e",
+      "tests/E2E/candidates/rules/crm-open-all-events.txt": "e8ae69c52a4a37283e86c0033bb3fc02d2040258758d4ba333c3355ec3384e9d",
+      "tests/E2E/candidates/rules/crm-open-all-prospects.txt": "8c3a5168cf29f123f7090f24137fa2304f078d03861b0f7633bfbb1ab178d6af",
+      "tests/E2E/candidates/rules/crm-open-contacts.txt": "bc37601d5668648dd27b687b6ead0b25f91bf58073a9e83ac37973a1007d5875",
+      "tests/E2E/candidates/rules/crm-reopen-test-meeting.txt": "b576c1f0754175ed34eee2a57a7328032653579bc3ba3096772783f7670ca0d8",
+      "tests/E2E/candidates/rules/crm-unlink-created-contact.txt": "801574fa790ee63b692ecf93b6a96466bb5f0b505253a13391e0809904a7bfa2",
+      "tests/E2E/candidates/test-cases/TC-03 lead conversion preserves partner and contact details.yaml": "ae78fbe30227d8c98887cae9426fbbc0778970b01b5734d6bf9b806170c73b99",
+      "tests/E2E/candidates/test-cases/TC-04 lead meeting preserves its association and schedule.yaml": "5e305cd3aff751705bca9f8128a3c637970bc1490c5dc8d84a97b52f811d71ad"
+    }
+  },
+  "hosted": {
+    "timestamp_utc": "20261208T171752Z",
+    "workflow_id": 48113236256,
+    "candidate": "5404824d97e3016fcd8bb0d2787e03b2ef59e5d9",
+    "candidate_tree": "02bf6cce8d494a942619af4fc3e78e3fb7a249e8",
+    "executed_snapshot_sha": "826841f21985956806386f0f74ef032862772caf",
+    "tree_identity": "Private root snapshot and local contribution candidate have identical Git trees",
+    "source_base": "e7cbea53bae88d2540f59a70b09bf0f326f1022e",
+    "hosted_runtime": "ubuntu-24.04; Node24.23.0/Python3.13.18; CLI3.0.0; pinned app-builder/PostgreSQL digests in compose",
+    "cli_exit": 0,
+    "junit": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "testrigor_run_id": "sPiKeLHnPm5dygYJG",
+    "testrigor_run_url": "https://app.testrigor.com/test-suites/jrwzLKHc8JP2oAQyW/runs/sPiKeLHnPm5dygYJG",
+    "cases": [
+      {
+        "name": "TC-01 lead edits persist after reopening",
+        "case_uuid": "c1e5dacc-a069-4d3a-b07d-af22ee83ff5e",
+        "flow_uuid": "6b90f09d-7f7a-4530-bfca-2249e1557200",
+        "steps": 33,
+        "status": "Passed",
+        "warnings": 0,
+        "active_errors": 0
+      },
+      {
+        "name": "TC-02 loss requires a reason and reset reopens the lead",
+        "case_uuid": "9c3faaea-0af6-46cd-9aca-070afab5f6e6",
+        "flow_uuid": "1d18e539-8460-4558-9ff5-aa7690dea95e",
+        "steps": 72,
+        "status": "Passed",
+        "warnings": 0,
+        "active_errors": 0
+      }
+    ],
+    "saved_root_content_unchanged": {
+      "cases": 8,
+      "rules": 20
+    },
+    "step_warnings": 0,
+    "active_step_errors": 0,
+    "cleanup": "Browser cleanup passed and all five business-table counts were zero before/after",
+    "fixture_counts": {
+      "before": {
+        "crm_lead": 0,
+        "crm_lost_reason": 0,
+        "base_partner": 0,
+        "ical_event": 0,
+        "crm_opportunity": 0
+      },
+      "after": {
+        "crm_lead": 0,
+        "crm_lost_reason": 0,
+        "base_partner": 0,
+        "ical_event": 0,
+        "crm_opportunity": 0
+      }
+    },
+    "limits": [
+      "Two regression TCs only; no eight-file reliability streak",
+      "Full protected settings equality unverified",
+      "No native Java test claim",
+      "Public fork/upstream adoption not performed"
+    ]
+  },
+  "protected_environment_acceptance": {
+    "allowed_branch": "main",
+    "allowed_branch_succeeded": true,
+    "unapproved_branch_and_tag_rejected": true,
+    "harmless_marker_only": true,
+    "runs": [
+      {
+        "run_id": 48111592124,
+        "ref": "probe-unapproved-tag",
+        "status": "completed",
+        "conclusion": "failure",
+        "expected": "failure"
+      },
+      {
+        "run_id": 48111585938,
+        "ref": "probe/unapproved",
+        "status": "completed",
+        "conclusion": "failure",
+        "expected": "failure"
+      },
+      {
+        "run_id": 48111579653,
+        "ref": "main",
+        "status": "completed",
+        "conclusion": "success",
+        "expected": "success"
+      }
+    ],
+    "denial_annotations": {
+      "probe-unapproved-tag": [
+        "Tag \"probe-unapproved-tag\" is not allowed to deploy to testrigor-e2e due to environment protection rules.",
+        "The deployment was rejected or didn't satisfy other protection rules."
+      ],
+      "probe/unapproved": [
+        "Branch \"probe/unapproved\" is not allowed to deploy to testrigor-e2e due to environment protection rules.",
+        "The deployment was rejected or didn't satisfy other protection rules."
+      ]
+    }
+  },
+  "limits": [
+    "Private hosted validation; public fork/upstream CI not activated",
+    "Original two TCs only in CI",
+    "Expanded scope has one authoritative pass, not a three-run streak",
+    "Full protected settings equality and complete suite writer inventory unverified",
+    "No native Java test or upstream adoption claim"
+  ]
+}

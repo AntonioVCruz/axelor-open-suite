@@ -14,9 +14,9 @@ TC-02. TC-03/04 remain opt-in examples pending an expanded reliability streak.
 
 See [execution evidence and limits](EVIDENCE.md). The original two cases have
 separate historical three-run evidence. The complete eight-file scope has passed
-one authoritative run; an expanded three-run streak remains pending. A private
-hosted prototype passed the two original TCs. Validation of the strengthened
-workflow is recorded separately from that earlier result.
+one authoritative run; an expanded three-run streak remains pending. The strengthened
+workflow passed a protected private hosted run of the two original TCs; its
+evidence is separate from the earlier prototype.
 
 ## Build an isolated fixture
 
