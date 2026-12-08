@@ -1,0 +1,38 @@
+// Candidate journey. See candidates/README.md for current execution evidence.
+login
+crm-create-unique-lead
+click "Events" to the right of "Contact"
+click "Create a meeting"
+check that page contains "Subject"
+generate from regex "TRMEET[A-Z0-9]{12}", then enter into "Subject" and save as "eventSubject"
+grab value from input "Lead" and save it as "initialEventLead"
+check that stored value "initialEventLead" itself contains stored value from "leadName"
+// Capture Axelor's computed default schedule instead of hard-coding dates/timezones.
+grab value from input "Start date" and save it as "eventStart"
+check that stored value "eventStart" itself matches regex ".*[0-9].*"
+grab value from input "End date" and save it as "eventEnd"
+check that stored value "eventEnd" itself matches regex ".*[0-9].*"
+// No external calendar, guest, invitation or reminder is configured in this fixture.
+click button "OK"
+crm-reopen-test-meeting
+// Changing the subject exercises update persistence without locale-dependent date input.
+generate from regex "TRMEETEDIT[A-Z0-9]{12}", then enter into "Subject" and save as "eventSubject"
+axelor-save-record
+crm-reopen-test-meeting
+// Also verify that the saved event is discoverable from its owning lead.
+crm-find-opened-leads
+crm-reopen-test-lead
+click "Events" to the right of "Contact"
+check that page contains stored value from "eventSubject"
+// Delete the dependent event before deleting the lead.
+crm-reopen-test-meeting
+axelor-delete-current-record
+crm-open-all-events
+check that page doesn't contain stored value from "eventSubject"
+crm-find-opened-leads
+crm-reopen-test-lead
+click "Events" to the right of "Contact"
+check that page doesn't contain stored value from "eventSubject"
+axelor-delete-current-record
+crm-find-opened-leads
+check that page doesn't contain stored value from "leadName"

@@ -1,0 +1,10 @@
+// Menu navigation can restore an existing record form; return to its grid.
+click "Search menu..."
+enter "Closed leads" into "Search menu..."
+click "CRM / Leads / Closed leads"
+axelor-return-to-list
+check that page contains "Closed leads"
+check that page contains "Full name"
+// Existing tab data is cached; explicitly fetch current server state.
+click button "Refresh"
+check that page contains "Full name"

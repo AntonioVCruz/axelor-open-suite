@@ -1,0 +1,14 @@
+crm-open-all-events
+// Verify the saved Type cell on the exact row, before entering its edit form.
+// The form's custom select has a separate empty search input.
+check that page contains "Meeting" to the left of stored value "eventSubject"
+click stored value "eventSubject"
+axelor-edit-record
+grab value from input "Subject" and save it as "reopenedSubject"
+check that stored value "reopenedSubject" itself is equal to stored value "eventSubject"
+grab value from input "Lead" and save it as "reopenedEventLead"
+check that stored value "reopenedEventLead" itself contains stored value from "leadName"
+grab value from input "Start date" and save it as "reopenedStart"
+check that stored value "reopenedStart" itself is equal to stored value "eventStart"
+grab value from input "End date" and save it as "reopenedEnd"
+check that stored value "reopenedEnd" itself is equal to stored value "eventEnd"

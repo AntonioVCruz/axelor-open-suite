@@ -1,0 +1,7 @@
+// Requires the standard lead-based CRM process (crmProcessOnPartner=false).
+click "Search menu..."
+enter "All prospects" into "Search menu..."
+click "CRM / Prospects / All prospects"
+axelor-return-to-list
+check that page contains "All prospects"
+// The unique generated prospect is selectable in Cards as well as Grid.

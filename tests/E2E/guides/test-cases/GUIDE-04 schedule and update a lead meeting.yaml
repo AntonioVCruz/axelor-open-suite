@@ -1,0 +1,5 @@
+customSteps: |
+  crm-lead-meeting-journey
+labels:
+  - axelor-crm-guide
+  - axelor-crm-guide-meeting

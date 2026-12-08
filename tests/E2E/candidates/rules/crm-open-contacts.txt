@@ -1,0 +1,6 @@
+click "Search menu..."
+enter "Contacts" into "Search menu..."
+click "CRM / Customer follow-up / Contacts"
+axelor-return-to-list
+check that page contains "Contacts"
+// Field/relationship assertions belong to the reopened contact form.

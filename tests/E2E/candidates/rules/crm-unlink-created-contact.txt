@@ -1,0 +1,9 @@
+// Called from the owned company's edit form. In AOP 8.2.5 this relation-grid
+// Delete action filters the relation value; it does not delete the contact.
+enter "1" into checkbox to the left of stored value "leadName"
+// This is the only visible Delete button after selecting the owned relation row.
+// The exact plural confirmation below distinguishes unlinking from record deletion.
+click button "Delete"
+check that page contains "Do you really want to delete the selected record(s)?"
+click button "Delete"
+axelor-save-record

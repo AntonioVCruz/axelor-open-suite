@@ -1,0 +1,6 @@
+click "Search menu..."
+enter "All events" into "Search menu..."
+click "CRM / Events / All events"
+axelor-return-to-list
+check that page contains "All events"
+check that page contains "Subject"

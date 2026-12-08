@@ -1,0 +1,9 @@
+// Caller logs in first. Names also identify records for interrupted-run recovery.
+crm-open-opened-leads
+axelor-new-record
+check that page contains "Contact details"
+enter "E2E" into "First name"
+generate from regex "TRLEAD[A-Z0-9]{12}", then enter into "Name" and save as "leadName"
+generate from regex "TRCOMP[A-Z0-9]{12}", then enter into "Enterprise name" and save as "companyName"
+axelor-save-record
+crm-reopen-test-lead

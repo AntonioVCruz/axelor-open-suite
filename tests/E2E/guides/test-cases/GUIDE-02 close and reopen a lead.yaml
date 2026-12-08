@@ -1,0 +1,55 @@
+customSteps: |
+  login
+  crm-open-lost-reasons
+  axelor-new-record
+  check that page contains "Free text"
+  generate from regex "TRGUIDEREASON[A-Z0-9]{12}", then enter into "Name" and save as "lossReason"
+  axelor-save-record
+  grab value from input "Name" and save it as "savedLossReason"
+  check that stored value "savedLossReason" itself contains stored value from "lossReason"
+  crm-search-opened-leads
+  axelor-new-record
+  check that page contains "Contact details"
+  enter "E2E" into "First name"
+  generate from regex "TRGUIDELEAD[A-Z0-9]{12}", then enter into "Name" and save as "leadName"
+  enter "E2E loss and reset" into "Enterprise name"
+  axelor-save-record
+  crm-reopen-test-lead
+  // Keep the loss action visible and distinguish it from similarly named tab controls.
+  scroll up until page contains "Convert"
+  click exactly "Lose"
+  check that button "Confirm lost reason" is enabled
+  click "Confirm lost reason"
+  check that page contains "A lost reason must be selected"
+  check that button "Confirm lost reason" is enabled
+  enter stored value "lossReason" into "Lost reason"
+  click stored value "lossReason"
+  click "Confirm lost reason"
+  check that button "Reset" is enabled
+  crm-open-closed-leads
+  click stored value "leadName"
+  axelor-edit-record
+  check that page contains "Contact details"
+  grab value from input "Name" and save it as "reopenedLeadName"
+  check that stored value "reopenedLeadName" itself contains stored value from "leadName"
+  check that button "Reset" is enabled
+  click exactly "Reset"
+  check that button "Lose" is enabled
+  crm-search-opened-leads
+  click stored value "leadName"
+  axelor-edit-record
+  check that page contains "Contact details"
+  grab value from input "Name" and save it as "reopenedLeadName"
+  check that stored value "reopenedLeadName" itself contains stored value from "leadName"
+  check that button "Lose" is enabled
+  axelor-delete-current-record
+  check that page doesn't contain stored value from "leadName"
+  crm-open-lost-reasons
+  click stored value "lossReason"
+  axelor-edit-record
+  check that page contains "Free text"
+  axelor-delete-current-record
+  check that page doesn't contain stored value from "lossReason"
+labels:
+  - axelor-crm-guide
+  - axelor-crm-guide-loss-reset

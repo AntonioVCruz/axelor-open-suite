@@ -1,0 +1,5 @@
+customSteps: |
+  crm-lead-conversion-journey
+labels:
+  - axelor-crm-candidate
+  - axelor-crm-conversion

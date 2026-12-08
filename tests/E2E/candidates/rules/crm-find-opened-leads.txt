@@ -1,0 +1,10 @@
+// The journey initially chose Grid; reopening the tab preserves that view.
+click "Search menu..."
+enter "Opened leads" into "Search menu..."
+click "CRM / Leads / Opened leads"
+axelor-return-to-list
+check that page contains "Opened leads"
+check that page contains "Full name"
+// Cross-view conversion/deletion does not invalidate this tab's cached rows.
+click button "Refresh"
+check that page contains "Full name"

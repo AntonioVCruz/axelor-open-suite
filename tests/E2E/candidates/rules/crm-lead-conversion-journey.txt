@@ -1,0 +1,77 @@
+// Candidate journey. See candidates/README.md for current execution evidence.
+login
+crm-create-unique-lead
+enter "https://example.com" into "Website"
+axelor-save-record
+// Reopening restores the form position after editing a lower field.
+crm-reopen-test-lead
+scroll up until page contains "Convert"
+click exactly "Convert"
+check that page contains "Convert lead into partner"
+select "Create new partner" from "Convert lead into partner"
+select "Create new contact" from "Convert lead into contact"
+click button "Validate"
+// In the standard CRM process, this opens an unsaved partner preview.
+// Wait for the new form; the prior Lead tab also has an input named Name.
+check that page contains "Partner Details"
+grab value from input "Name" and save it as "previewCompany"
+check that stored value "previewCompany" itself is equal to stored value "companyName"
+axelor-save-record
+check that page contains "Saving this partner will convert the lead!"
+click button "OK"
+check that page contains "Generate opportunity ?"
+click button "No"
+// Reopen from a separate list; a preview or success notification is insufficient.
+crm-open-all-prospects
+click stored value "companyName"
+axelor-edit-record
+grab value from input "Name" and save it as "savedCompany"
+check that stored value "savedCompany" itself is equal to stored value "companyName"
+// Axelor scrolls inside the form; direct the wheel into that region.
+scroll down on "Partner Details" using the mouse up to 15 times until page contains "General contact details"
+grab value from input "Website" and save it as "savedWebsite"
+check that stored value "savedWebsite" itself is equal to "https://example.com"
+crm-open-contacts
+click stored value "leadName"
+axelor-edit-record
+grab value from input "Name" and save it as "savedContactName"
+check that stored value "savedContactName" itself is equal to stored value "leadName"
+grab value from input "First name" and save it as "savedContactFirstName"
+check that stored value "savedContactFirstName" itself is equal to "E2E"
+grab value from input "Main company" and save it as "savedMainCompany"
+check that stored value "savedMainCompany" itself contains stored value from "companyName"
+crm-find-closed-leads
+click stored value "leadName"
+axelor-edit-record
+grab value from input "Name" and save it as "convertedLeadName"
+check that stored value "convertedLeadName" itself is equal to stored value "leadName"
+check that page contains "Converted"
+check that button "Show Partner" is enabled
+click button "Show Partner"
+axelor-edit-record
+grab value from input "Name" and save it as "linkedCompany"
+check that stored value "linkedCompany" itself is equal to stored value "companyName"
+// Unlink the contact from its company, then remove the lead, contact and company.
+crm-unlink-created-contact
+crm-find-closed-leads
+click stored value "leadName"
+axelor-edit-record
+axelor-delete-current-record
+crm-find-closed-leads
+check that page doesn't contain stored value from "leadName"
+crm-open-contacts
+click stored value "leadName"
+axelor-edit-record
+grab value from input "Name" and save it as "contactBeforeDeletion"
+check that stored value "contactBeforeDeletion" itself is equal to stored value "leadName"
+axelor-delete-current-record
+crm-open-contacts
+check that page doesn't contain stored value from "leadName"
+crm-open-all-prospects
+click stored value "companyName"
+axelor-edit-record
+axelor-delete-current-record
+crm-open-all-prospects
+check that page doesn't contain stored value from "companyName"
+crm-find-opened-leads
+check that page doesn't contain stored value from "leadName"

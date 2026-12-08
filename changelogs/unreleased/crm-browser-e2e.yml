@@ -1,0 +1,9 @@
+---
+title: "CRM: add optional checks for lead updates, loss, conversion and meetings."
+module: axelor-crm
+developer: |
+  Add four testRigor CRM journeys, four overlapping article guide examples and
+  an isolated source fixture. The opt-in CI selection covers the two original
+  lead persistence and loss/reset cases.
+  Manual GitHub Actions execution is disabled until a dedicated suite and token
+  are configured.
