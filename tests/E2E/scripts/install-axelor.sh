@@ -47,6 +47,11 @@ prepare() {
     }
   else
     # Export tracked source only: no credentials, untracked files or nested runtime.
+    if [[ -d "$webapp/modules/axelor-open-suite" ]] &&
+      [[ -n $(find "$webapp/modules/axelor-open-suite" -mindepth 1 -maxdepth 1 -print -quit) ]]; then
+      echo 'Unmarked source directory is populated; preserve it and choose a fresh project.' >&2
+      exit 1
+    fi
     mkdir -p "$webapp/modules/axelor-open-suite"
     git -C "$repo" archive --format=tar "$source_revision" > "$runtime/aos-source.tar"
     tar -xf "$runtime/aos-source.tar" -C "$webapp/modules/axelor-open-suite"

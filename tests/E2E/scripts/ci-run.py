@@ -11,6 +11,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+import uuid
 import xml.etree.ElementTree as ET
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -60,7 +61,18 @@ def require_idle(suite, token):
     require(status in (200, 229, 230), "Suite active or status unverified; no run started")
 
 
-def verify_report(path, suite, url, expected_count):
+def expected_identities(value, selected):
+    mapping = json.loads(value)
+    require(isinstance(mapping, dict) and set(mapping) == {case["name"] for case in selected},
+            "Configure exactly the selected case names in the protected environment")
+    require(all(isinstance(item, str) and str(uuid.UUID(item)) == item for item in mapping.values()),
+            "Expected case identities must be canonical UUIDs")
+    require(len(set(mapping.values())) == len(mapping), "Expected case identities must be unique")
+    return mapping
+
+
+def verify_report(path, suite, url, expected, run_id=None):
+    expected_count = len(expected)
     tree = ET.parse(path).getroot()
     cases = tree.findall(".//testcase")
     require(len(cases) == expected_count and int(tree.get("tests", "-1")) == expected_count,
@@ -70,10 +82,13 @@ def verify_report(path, suite, url, expected_count):
                 "JUnit reports a failure, error or skip")
     require(not any(tree.findall(".//" + tag) for tag in ("failure", "error", "skipped")),
             "JUnit contains a failure, error or skip")
-    properties = {item.get("name"): item.get("value") for item in tree.iter()
-                  if item.get("name") in ("taskId", "testSuiteId", "siteUrl")}
-    require(properties.get("testSuiteId") == suite and properties.get("siteUrl") == url
-            and properties.get("taskId"), "JUnit suite/target/run identity missing or mismatched")
+    properties = {name: {item.get("value") for item in tree.iter() if item.get("name") == name}
+                  for name in ("taskId", "testSuiteId", "siteUrl")}
+    require(properties["testSuiteId"] == {suite} and properties["siteUrl"] == {url}
+            and len(properties["taskId"]) == 1, "JUnit suite/target/run identity missing or mismatched")
+    actual_run = next(iter(properties["taskId"]))
+    require(isinstance(actual_run, str) and re.fullmatch(r"[A-Za-z0-9]{8,40}", actual_run)
+            and (run_id is None or actual_run == run_id), "JUnit run differs from the CLI run URL")
     ids = []
     for case in cases:
         require(case.get("status") == "success", "JUnit case did not pass")
@@ -81,7 +96,77 @@ def verify_report(path, suite, url, expected_count):
         require(len(matches) == 1 and matches[0], "JUnit case identity missing")
         ids.extend(matches)
     require(len(set(ids)) == expected_count, "Duplicate JUnit case identity")
-    return {"run_id": properties["taskId"], "case_uuids": ids, "tests": expected_count}
+    require(set(ids) == set(expected.values()), "JUnit cases differ from the intended case identities")
+    return {"run_id": actual_run, "case_uuids": ids, "tests": expected_count}
+
+
+def fixture_counts():
+    project, folder = runtime()
+    tables = ("crm_lead", "crm_lost_reason", "base_partner", "ical_event", "crm_opportunity")
+    sql = "select " + ",".join("(select count(*) from " + table + ")" for table in tables)
+    result = subprocess.run([
+        "docker", "compose", "--project-name", project, "--env-file", str(folder / "local.env"),
+        "-f", str(REPO / "tests/E2E/compose.yaml"), "exec", "-T", "db", "psql", "-U", "axelor",
+        "-d", "axelor", "-Atc", sql,
+    ], capture_output=True, text=True, check=True)
+    values = result.stdout.strip().split("|")
+    require(len(values) == len(tables) and all(re.fullmatch(r"[0-9]+", v) for v in values),
+            "Fixture counts unavailable")
+    return dict(zip(tables, map(int, values)))
+
+
+def cli_run_id(log, suite):
+    matches = set(re.findall(r"https://app\.testrigor\.com/test-suites/" + re.escape(suite)
+                             + r"/runs/([A-Za-z0-9]{8,40})(?![A-Za-z0-9])", log.read_text()))
+    require(len(matches) == 1, "CLI run identity unavailable or ambiguous")
+    return next(iter(matches))
+
+
+def retain(report):
+    """Export only constructed metadata. Never upload vendor XML or free-form logs."""
+    raw, output = report / "raw", report / "retained"
+    require(not output.exists(), "Retained outputs already exist")
+    output.mkdir(parents=True)
+    load = lambda name: json.loads((raw / name).read_text()) if (raw / name).exists() else {}
+    source, exit_data, summary = load("manifest.json"), load("cli-exit.json"), load("junit-summary.json")
+    manifest_keys = ("application_revision", "harness_revision", "intended_cases", "expected_case_ids",
+                     "suite_id", "target", "input_sha256", "resolved_case_sha256", "scope")
+    manifest = {key: source[key] for key in manifest_keys if key in source}
+    manifest["cli_version"] = "3.0.0"
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    code = exit_data.get("cli_exit")
+    require(code is None or type(code) is int, "Invalid CLI exit metadata")
+    verified = code == 0 and bool(summary)
+    safe_summary = {key: summary[key] for key in ("run_id", "case_uuids", "tests") if key in summary}
+    (output / "cli-exit.json").write_text(json.dumps({"cli_exit": code}), encoding="utf-8")
+    (output / "junit-summary.json").write_text(json.dumps(safe_summary), encoding="utf-8")
+    (output / "run-summary.json").write_text(json.dumps({
+        "execution_verified": verified, "cli_exit": code,
+        "cloud_launch_attempted": (raw / "launch.json").exists(),
+        "diagnostics": "Raw vendor XML, error messages and logs are excluded from artifacts",
+    }), encoding="utf-8")
+    fixture = load("fixture-summary.json")
+    safe_fixture = {key: {table: count for table, count in values.items()
+                          if table in ("crm_lead", "crm_lost_reason", "base_partner", "ical_event", "crm_opportunity")
+                          and type(count) is int and count >= 0}
+                    for key, values in fixture.items() if key in ("before", "after") and isinstance(values, dict)}
+    (output / "fixture-summary.json").write_text(json.dumps(safe_fixture), encoding="utf-8")
+    # Rebuild JUnit from trusted local names/IDs and the validated execution summary.
+    expected = source.get("expected_case_ids", {}) or {"CI verification": ""}
+    tree = ET.Element("testsuites", tests=str(len(expected)), failures="0",
+                      errors="0" if verified else str(len(expected)), skipped="0")
+    group = ET.SubElement(tree, "testsuite", tests=str(len(expected)))
+    properties = ET.SubElement(group, "properties")
+    for name, value in (("taskId", safe_summary.get("run_id", "")),
+                        ("testSuiteId", source.get("suite_id", "")), ("siteUrl", source.get("target", ""))):
+        ET.SubElement(properties, "property", name=name, value=value)
+    for name, identity in expected.items():
+        case = ET.SubElement(group, "testcase", name=name, status="success" if verified else "failure")
+        props = ET.SubElement(case, "properties")
+        ET.SubElement(props, "property", name="testCaseUuid", value=identity)
+        if not verified:
+            ET.SubElement(case, "error", message="CI execution verification did not pass; inspect protected run")
+    ET.ElementTree(tree).write(output / "junit.xml", encoding="utf-8", xml_declaration=True)
 
 
 def logged(command, env, path):
@@ -99,13 +184,8 @@ def logged(command, env, path):
 def main():
     report = pathlib.Path(os.environ["AXELOR_E2E_REPORT_DIR"])
     project, folder = runtime()
-    if len(sys.argv) > 1 and sys.argv[1] == "logs":
-        report.mkdir(parents=True, exist_ok=True)
-        command = ["docker", "compose", "--project-name", project, "--env-file",
-                   str(folder / "local.env"), "-f", str(REPO / "tests/E2E/compose.yaml"),
-                   "logs", "--no-color", "--tail=250", "app", "db"]
-        result = subprocess.run(command, capture_output=True, text=True, errors="replace")
-        (report / "containers.log").write_text(redact(result.stdout + result.stderr), encoding="utf-8")
+    if len(sys.argv) > 1 and sys.argv[1] == "retain":
+        retain(report)
         return
     require(os.environ.get("TESTRIGOR_E2E_ENABLED") == "true", "CI cloud execution is not enabled")
     suite, token = os.environ.get("TESTRIGOR_SUITE_ID", ""), os.environ.get("TESTRIGOR_API_KEY", "")
@@ -114,6 +194,8 @@ def main():
     require(branch and re.fullmatch(r"[a-f0-9]{40}", commit), "Reviewed branch/commit identity missing")
     require(not report.exists() or not any(report.iterdir()), "Choose a fresh report directory")
     report.mkdir(parents=True, exist_ok=True)
+    raw = report / "raw"
+    raw.mkdir()
     cli = pathlib.Path(shutil.which("testrigor") or "")
     require(cli.is_file(), "Install verified testRigor CLI 3.0.0")
     env = os.environ.copy()
@@ -127,34 +209,55 @@ def main():
     pattern, rules = "tests/E2E/test-cases/*.yaml", "tests/E2E/rules/*.txt"
     parser = cli.resolve().parents[1] / "dist/util/parser.js"
     code = ("require(process.argv[1]).parseTestCases(process.argv[2]).then(c=>"
-            "console.log(JSON.stringify(c.map(x=>({name:x.description,labels:x.labels||[]})))));")
+            "console.log(JSON.stringify(c)));")
     selected = json.loads(subprocess.check_output(["node", "-e", code, str(parser), pattern],
                                                  cwd=REPO, env=env, text=True))
     require(selected and all("axelor-crm-regression" in case["labels"] for case in selected),
             "Local case/label selection mismatch")
+    for case in selected:
+        case["name"] = case.pop("description")
+    expected = expected_identities(os.environ.get("TESTRIGOR_CASE_IDS", "{}"), selected)
+    resolved = raw / "resolved-cases"
+    resolved.mkdir()
+    for case in selected:
+        body = {"customSteps": case["customSteps"], "labels": case["labels"],
+                "testCaseUuid": expected[case["name"]]}
+        (resolved / (case["name"] + ".yaml")).write_text(json.dumps(body), encoding="utf-8")
+    pattern = (resolved / "*.yaml").as_posix()
     validation = [str(cli), "test-suite", "validate-syntax", suite, "--test-cases-path", pattern,
                   "--rules-path", rules, "--explicit-mutations"]
-    require(logged(validation, env, report / "syntax.log") == 0, "Syntax failed; no run started")
+    require(logged(validation, env, raw / "syntax.log") == 0, "Syntax failed; no run started")
     require_idle(suite, token)
     url = "http://localhost:18080/axelor-erp/"
     command = [str(cli), "test-suite", "run", suite, "--localhost", "--url", url,
                "--min-port", "44241", "--max-port", "44241", "--test-cases-path", pattern,
                "--rules-path", rules, "--labels", "axelor-crm-regression", "--branch", branch,
-               "--commit", commit, "--junit-report-save-path", str(report / "junit.xml")]
-    manifest = {"application_revision": commit, "harness_revision": head, "intended_cases": selected,
+               "--commit", commit, "--junit-report-save-path", str(raw / "junit.xml")]
+    manifest = {"application_revision": commit, "harness_revision": head,
+                "intended_cases": [{"name": c["name"], "labels": c["labels"]} for c in selected],
+                "expected_case_ids": expected,
                 "suite_id": suite, "target": url, "cli_version": version,
                 "input_sha256": {str(path.relative_to(REPO)): hashlib.sha256(path.read_bytes()).hexdigest()
                                  for path in (REPO / "tests/E2E").rglob("*")
                                  if path.is_file() and "__pycache__" not in path.parts},
                 "scope": "branch run; no authoritative replacement", "command": command}
-    (report / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    result = logged(command, env, report / "cli.log")
-    (report / "cli-exit.json").write_text(json.dumps({"cli_exit": result}), encoding="utf-8")
+    manifest["resolved_case_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in resolved.glob("*.yaml")}
+    (raw / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    before = fixture_counts()
+    require(before["crm_lead"] == before["crm_lost_reason"] == 0, "Fixture contains CRM records")
+    fixture = {"before": before}
+    (raw / "fixture-summary.json").write_text(json.dumps(fixture), encoding="utf-8")
+    (raw / "launch.json").write_text('{"attempted": true}', encoding="utf-8")
+    result = logged(command, env, raw / "cli.log")
+    (raw / "cli-exit.json").write_text(json.dumps({"cli_exit": result}), encoding="utf-8")
+    fixture["after"] = fixture_counts()
+    (raw / "fixture-summary.json").write_text(json.dumps(fixture), encoding="utf-8")
     if result:
         sys.exit(result)
-    summary = verify_report(report / "junit.xml", suite, url, len(selected))
+    require(fixture["after"] == before, "Browser run changed fixture baseline counts")
+    summary = verify_report(raw / "junit.xml", suite, url, expected, cli_run_id(raw / "cli.log", suite))
     summary["limits"] = "Step/flow identities, warnings/retries and browser cleanup need remote evidence review"
-    (report / "junit-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (raw / "junit-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

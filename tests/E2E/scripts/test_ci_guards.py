@@ -1,19 +1,24 @@
 """Offline tests for CI false-pass and access boundaries."""
 
 import importlib.util
+import json
 import os
 import pathlib
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import Mock, patch
 
 spec = importlib.util.spec_from_file_location("ci_run", pathlib.Path(__file__).with_name("ci-run.py"))
 ci = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci)
 
+CASE_ID = "00000000-0000-4000-8000-000000000001"
+OTHER_ID = "00000000-0000-4000-8000-000000000002"
+EXPECTED = {"fixture case": CASE_ID}
 XML = """<testsuites tests="1"><testsuite tests="1" failures="0">
-<testcase status="success"><properties><properties name="testCaseUuid" value="fixture-case"/>
-</properties></testcase><properties><properties name="taskId" value="fixture-run"/>
+<testcase status="success"><properties><properties name="testCaseUuid" value="00000000-0000-4000-8000-000000000001"/>
+</properties></testcase><properties><properties name="taskId" value="FixtureRun123"/>
 <properties name="testSuiteId" value="fixture-suite"/>
 <properties name="siteUrl" value="http://localhost:18080/axelor-erp/"/>
 </properties></testsuite></testsuites>"""
@@ -24,20 +29,75 @@ class CIGuards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "junit.xml"
             path.write_text(XML)
-            self.assertEqual(ci.verify_report(path, "fixture-suite", ci_url(), 1)["tests"], 1)
+            path.write_text(XML.replace("fixture-run", "FixtureRun123"))
+            self.assertEqual(ci.verify_report(path, "fixture-suite", ci_url(), EXPECTED)["tests"], 1)
             variants = (
                 XML.replace('failures="0"', 'failures="1"'),
                 XML.replace("</testcase>", "<failure/></testcase>"),
                 XML.replace("</testcase>", "<skipped/></testcase>"),
                 XML.replace('value="fixture-suite"', 'value="wrong-suite"'),
-                XML.replace('value="fixture-run"', 'value=""'),
+                XML.replace('value="FixtureRun123"', 'value=""'),
                 XML.replace('tests="1"', 'tests="2"'),
+                XML.replace(CASE_ID, OTHER_ID),
             )
             for index, body in enumerate(variants):
                 with self.subTest(variant=index):
                     path.write_text(body)
                     with self.assertRaises(RuntimeError):
-                        ci.verify_report(path, "fixture-suite", ci_url(), 1)
+                        ci.verify_report(path, "fixture-suite", ci_url(), EXPECTED)
+
+    def test_passing_wrong_case_or_wrong_run_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "junit.xml"
+            good = XML.replace("fixture-run", "FixtureRun123")
+            path.write_text(good)
+            ci.verify_report(path, "fixture-suite", ci_url(), EXPECTED, "FixtureRun123")
+            path.write_text(good.replace(CASE_ID, OTHER_ID))
+            with self.assertRaises(RuntimeError):
+                ci.verify_report(path, "fixture-suite", ci_url(), EXPECTED, "FixtureRun123")
+            path.write_text(good)
+            with self.assertRaises(RuntimeError):
+                ci.verify_report(path, "fixture-suite", ci_url(), EXPECTED, "DifferentRun123")
+
+    def test_expected_case_mapping_must_match_selection(self):
+        selected = [{"name": "fixture case"}]
+        self.assertEqual(ci.expected_identities(json.dumps(EXPECTED), selected), EXPECTED)
+        for value in ({}, {"other case": CASE_ID}, {"fixture case": "not-a-uuid"}):
+            with self.subTest(value=value), self.assertRaises((RuntimeError, ValueError)):
+                ci.expected_identities(json.dumps(value), selected)
+
+    def test_retained_artifacts_exclude_raw_xml_and_diagnostic_secrets(self):
+        for passed in (True, False):
+            with self.subTest(passed=passed), tempfile.TemporaryDirectory() as folder:
+                report = pathlib.Path(folder)
+                raw = report / "raw"
+                raw.mkdir()
+                marker = "harmless-sensitive-marker"
+                manifest = {"application_revision": "a" * 40, "harness_revision": "a" * 40,
+                            "expected_case_ids": EXPECTED, "intended_cases": [{"name": "fixture case"}],
+                            "suite_id": "FixtureSuite123", "target": ci_url(), "input_sha256": {},
+                            "scope": "branch run", "command": [marker], "password": marker}
+                (raw / "manifest.json").write_text(json.dumps(manifest))
+                (raw / "cli-exit.json").write_text(json.dumps({"cli_exit": 0 if passed else 1}))
+                if passed:
+                    (raw / "junit-summary.json").write_text(json.dumps({
+                        "run_id": "FixtureRun123", "case_uuids": [CASE_ID], "tests": 1, "secret": marker,
+                    }))
+                vendor = XML.replace("</testsuite>", "<system-out>" + marker + "</system-out></testsuite>")
+                if not passed:
+                    vendor = vendor.replace("</testcase>", '<failure message="' + marker + '"/></testcase>')
+                (raw / "junit.xml").write_text(vendor)
+                (raw / "cli.log").write_text(marker)
+                (raw / "containers.log").write_text(marker)
+                ci.retain(report)
+                files = list((report / "retained").iterdir())
+                self.assertEqual({p.name for p in files}, {
+                    "manifest.json", "cli-exit.json", "junit.xml", "junit-summary.json",
+                    "run-summary.json", "fixture-summary.json",
+                })
+                self.assertNotIn(marker, "".join(p.read_text() for p in files))
+                tree = ET.parse(report / "retained/junit.xml").getroot()
+                self.assertEqual(bool(tree.findall(".//error")), not passed)
 
     def test_active_or_unknown_status_prevents_a_run(self):
         for status in (227, 228, 403, 500):

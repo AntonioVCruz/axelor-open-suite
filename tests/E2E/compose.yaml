@@ -10,6 +10,11 @@ services:
           test "$$(cat /workspace/.e2e-source)" = "$$expected"
           exit
         fi
+        entries=$$(find /workspace -mindepth 1 -maxdepth 1 -print -quit)
+        if [ -n "$$entries" ]; then
+          echo 'Unmarked workspace is populated; preserve it and use a fresh project.' >&2
+          exit 1
+        fi
         tar -C /seed --exclude=.git \
           --exclude='./modules/axelor-open-suite/axelor-base/map-viewer/node_modules' \
           --exclude='./modules/axelor-open-suite/axelor-human-resource/axelor-react-timesheet/node_modules' \
