@@ -1,0 +1,5 @@
+click "Search menu..."
+enter "Opened leads" into "Search menu..."
+click "CRM / Leads / Opened leads"
+click "Grid"
+check that page contains "Full name"

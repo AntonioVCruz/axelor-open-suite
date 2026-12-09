@@ -1,0 +1,126 @@
+name: CRM browser E2E (opt-in)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Reserve this suite exclusively across local/manual/other-repository runs too.
+# GitHub may supersede an older pending job; active runs are not cancelled here.
+concurrency:
+  group: axelor-e2e-${{ github.repository_id }}-${{ vars.TESTRIGOR_SUITE_ID || 'unconfigured' }}
+  cancel-in-progress: false
+
+jobs:
+  configuration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check opt-in configuration without checking out code
+        id: check
+        env:
+          ENABLED: ${{ vars.TESTRIGOR_E2E_ENABLED }}
+          SUITE: ${{ vars.TESTRIGOR_SUITE_ID }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        shell: bash
+        run: |
+          ready=false
+          if [[ "$EVENT" == workflow_dispatch && "$REF_TYPE" == branch && \
+                "$ENABLED" == true && "$SUITE" =~ ^[A-Za-z0-9]+$ ]]; then
+            ready=true
+          fi
+          printf 'ready=%s\n' "$ready" >> "$GITHUB_OUTPUT"
+          if [[ "$ready" == false ]]; then
+            echo 'E2E is not configured; skipping cloud execution.'
+          fi
+
+  e2e:
+    needs: configuration
+    if: needs.configuration.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    # Configure deployment branch policies before adding this environment secret.
+    # Never use a repository-level TESTRIGOR_CI_TOKEN secret.
+    environment: testrigor-e2e
+    env:
+      AXELOR_E2E_PROJECT: axelor-e2e-ci
+      AXELOR_E2E_PORT: '18080'
+      AXELOR_E2E_SOURCE_REV: ${{ github.sha }}
+      AXELOR_E2E_URL: http://localhost:18080/axelor-erp/
+      AXELOR_E2E_REPORT_DIR: ${{ github.workspace }}/build/e2e-results-${{ github.run_id }}-${{ github.run_attempt }}
+      CI_BRANCH: ${{ github.ref_name }}
+      CI_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Check protected environment configuration
+        id: credentials
+        env:
+          TOKEN: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          CASE_IDS: ${{ vars.TESTRIGOR_CASE_IDS }}
+        shell: bash
+        run: |
+          ready=false
+          if [[ -n "$TOKEN" && -n "$CASE_IDS" ]]; then ready=true; fi
+          printf 'ready=%s\n' "$ready" >> "$GITHUB_OUTPUT"
+          if [[ "$ready" == false ]]; then
+            echo 'Protected environment configuration is incomplete; skipping E2E.'
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          python-version: '3.13.18'
+      - name: Check provisioning guards
+        if: steps.credentials.outputs.ready == 'true'
+        run: python -m unittest discover -s tests/E2E/scripts -p 'test_*.py' -v
+      - name: Build checked-out source and wait for readiness
+        if: steps.credentials.outputs.ready == 'true'
+        shell: bash
+        run: |
+          bash tests/E2E/scripts/install-axelor.sh install
+          timeout 2400 bash -c 'until bash tests/E2E/scripts/install-axelor.sh ready; do sleep 5; done'
+      - name: Provision disposable English CRM
+        if: steps.credentials.outputs.ready == 'true'
+        run: python tests/E2E/scripts/provision-crm.py
+      - name: Install the verified CLI version
+        if: steps.credentials.outputs.ready == 'true'
+        run: npm install --global @testrigor/testrigor-cli@3.0.0
+      - name: Run the reviewed branch against the local fixture
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          TESTRIGOR_E2E_ENABLED: ${{ vars.TESTRIGOR_E2E_ENABLED }}
+          TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          TESTRIGOR_CASE_IDS: ${{ vars.TESTRIGOR_CASE_IDS }}
+        run: python tests/E2E/scripts/ci-run.py
+      - name: Construct safe evidence artifacts
+        if: always() && steps.credentials.outputs.ready == 'true'
+        run: python tests/E2E/scripts/ci-run.py retain
+      - name: Stop this job's services
+        if: always() && steps.credentials.outputs.ready == 'true'
+        run: bash tests/E2E/scripts/install-axelor.sh stop
+      - name: Retain reports
+        if: always() && steps.credentials.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: axelor-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.AXELOR_E2E_REPORT_DIR }}/retained/manifest.json
+            ${{ env.AXELOR_E2E_REPORT_DIR }}/retained/cli-exit.json
+            ${{ env.AXELOR_E2E_REPORT_DIR }}/retained/junit.xml
+            ${{ env.AXELOR_E2E_REPORT_DIR }}/retained/junit-summary.json
+            ${{ env.AXELOR_E2E_REPORT_DIR }}/retained/run-summary.json
+            ${{ env.AXELOR_E2E_REPORT_DIR }}/retained/fixture-summary.json
+          retention-days: 7
+          if-no-files-found: warn

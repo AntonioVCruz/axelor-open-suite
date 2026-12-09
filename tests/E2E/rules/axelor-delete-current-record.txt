@@ -1,0 +1,5 @@
+hold key control
+enter delete
+release key control
+check that page contains "Do you really want to delete the selected record?"
+click "Delete"
