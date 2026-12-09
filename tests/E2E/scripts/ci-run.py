@@ -169,16 +169,64 @@ def retain(report):
     ET.ElementTree(tree).write(output / "junit.xml", encoding="utf-8", xml_declaration=True)
 
 
-def logged(command, env, path):
+def syntax_metadata(line):
+    try:
+        value = json.loads(line)
+        require(isinstance(value, dict) and value.get("kind") == "testrigor-syntax-http-diagnostic", "Not metadata")
+        safe = {"kind": value["kind"]}
+        for key in ("status",):
+            item = value.get(key)
+            if type(item) is int and 100 <= item <= 599:
+                safe[key] = item
+        for key in ("textMentions1010", "bodyReadable", "rayHeaderPresent"):
+            if type(value.get(key)) is bool:
+                safe[key] = value[key]
+        patterns = {"nodeVersion": r"v[0-9]+\.[0-9]+\.[0-9]+",
+                    "path": r"/api/v1/apps/[A-Za-z0-9]+/validate-syntax"}
+        for key, pattern in patterns.items():
+            if isinstance(value.get(key), str) and re.fullmatch(pattern, value[key]):
+                safe[key] = value[key]
+        for key, allowed in {"method": ("POST",), "origin": ("https://api2.testrigor.com",)}.items():
+            if value.get(key) in allowed:
+                safe[key] = value[key]
+        return json.dumps(safe) + "\n"
+    except (ValueError, RuntimeError, TypeError):
+        return ""
+
+
+def logged(command, env, path, syntax_only=False):
+    metadata = path.with_suffix(".metadata.jsonl")
+    if syntax_only:
+        metadata.write_text("", encoding="utf-8")
+        env = dict(env, AXELOR_E2E_SYNTAX_METADATA_FILE=str(metadata))
     with path.open("w", encoding="utf-8") as output:
         child = subprocess.Popen(command, cwd=REPO, env=env, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         for line in child.stdout:
-            safe = redact(line)
+            safe = "" if syntax_only else redact(line)
             output.write(safe)
             output.flush()
             print(safe, end="", flush=True)
-        return child.wait()
+        code = child.wait()
+        child.stdout.close()
+        if syntax_only:
+            require(metadata.stat().st_size <= 65536, "Diagnostic metadata exceeds limit")
+            for line in metadata.read_text(encoding="utf-8").splitlines():
+                safe = redact(syntax_metadata(line))
+                output.write(safe)
+                print(safe, end="", flush=True)
+            safe = "Syntax validation process exit: " + str(code) + "\n"
+            output.write(safe)
+            print(safe, end="", flush=True)
+        return code
+
+
+def syntax_environment(env):
+    result = env.copy()
+    preload = (REPO / "tests/E2E/scripts/testrigor-rest-diagnostics.cjs").as_posix()
+    result["NODE_OPTIONS"] = (result.get("NODE_OPTIONS", "") + " --require=" + json.dumps(preload)).strip()
+    result["AXELOR_E2E_SYNTAX_DIAGNOSTIC"] = "1"
+    return result
 
 
 def main():
@@ -226,7 +274,8 @@ def main():
     pattern = (resolved / "*.yaml").as_posix()
     validation = [str(cli), "test-suite", "validate-syntax", suite, "--test-cases-path", pattern,
                   "--rules-path", rules, "--explicit-mutations"]
-    require(logged(validation, env, raw / "syntax.log") == 0, "Syntax failed; no run started")
+    require(logged(validation, syntax_environment(env), raw / "syntax.log", syntax_only=True) == 0,
+            "Syntax failed; no run started")
     require_idle(suite, token)
     url = "http://localhost:18080/axelor-erp/"
     command = [str(cli), "test-suite", "run", suite, "--localhost", "--url", url,

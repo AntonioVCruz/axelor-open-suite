@@ -5,6 +5,9 @@ import json
 import os
 import pathlib
 import tempfile
+import sys
+import io
+from contextlib import redirect_stdout
 import unittest
 import xml.etree.ElementTree as ET
 from unittest.mock import Mock, patch
@@ -25,6 +28,32 @@ XML = """<testsuites tests="1"><testsuite tests="1" failures="0">
 
 
 class CIGuards(unittest.TestCase):
+    def test_syntax_output_is_allowlisted_on_console_and_disk(self):
+        marker = "harmless-body-cookie-credential-marker"
+        diagnostic = {"kind": "testrigor-syntax-http-diagnostic", "status": 403,
+                      "bodyReadable": True, "body": marker, "clientIdentity": marker}
+        script = ("import os,pathlib; print(" + repr(marker) + "); print(" + repr(json.dumps(diagnostic)) + "); "
+                  "pathlib.Path(os.environ['AXELOR_E2E_SYNTAX_METADATA_FILE']).write_text(" +
+                  repr(json.dumps({"kind": "testrigor-syntax-http-diagnostic", "status": 403})) + "); raise SystemExit(1)")
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()) as console:
+            output = pathlib.Path(folder) / "syntax.log"
+            code = ci.logged([sys.executable, "-c", script], os.environ.copy(), output, syntax_only=True)
+            saved = output.read_text()
+        self.assertEqual(code, 1)
+        for value in (saved, console.getvalue()):
+            self.assertNotIn(marker, value)
+            self.assertIn('"status": 403', value)
+            self.assertIn("Syntax validation process exit: 1", value)
+
+    def test_syntax_diagnostic_is_scoped_without_mutating_execution_environment(self):
+        original = {"TESTRIGOR_API_KEY": "harmless-marker", "NODE_OPTIONS": "--no-warnings"}
+        scoped = ci.syntax_environment(original)
+        self.assertEqual(original, {"TESTRIGOR_API_KEY": "harmless-marker", "NODE_OPTIONS": "--no-warnings"})
+        self.assertEqual(scoped["AXELOR_E2E_SYNTAX_DIAGNOSTIC"], "1")
+        self.assertEqual(scoped["TESTRIGOR_API_KEY"], original["TESTRIGOR_API_KEY"])
+        self.assertTrue(scoped["NODE_OPTIONS"].startswith("--no-warnings --require="))
+        self.assertIn("testrigor-rest-diagnostics.cjs", scoped["NODE_OPTIONS"])
+
     def test_report_rejects_failure_skip_wrong_identity_or_count(self):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "junit.xml"

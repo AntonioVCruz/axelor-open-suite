@@ -84,6 +84,9 @@ jobs:
       - name: Check provisioning guards
         if: steps.credentials.outputs.ready == 'true'
         run: python -m unittest discover -s tests/E2E/scripts -p 'test_*.py' -v
+      - name: Check syntax HTTP diagnostic guards
+        if: steps.credentials.outputs.ready == 'true'
+        run: node --test tests/E2E/scripts/test_rest_diagnostics.cjs
       - name: Build checked-out source and wait for readiness
         if: steps.credentials.outputs.ready == 'true'
         shell: bash

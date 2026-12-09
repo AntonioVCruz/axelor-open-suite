@@ -87,6 +87,23 @@ approval. The additional cases and guides are outside the regression globs.
 
 ## Configure protected manual CI
 
+Syntax validation records sanitized HTTP403 metadata and Ray-header presence,
+omitting the response-controlled Ray value.
+A textual mention of1010 is recorded only as an unconfirmed hint; it establishes
+neither Cloudflare attribution nor a credential defect. Every denial stops without
+resending or changing client identity. Provider investigation or a separately
+authorized diagnostic may follow. The existing credential is preserved.
+
+Body inspection stops at64KiB or one second. Response bodies, tokens and cookies
+are not logged. Metadata uses a dedicated file channel; vendor stdout/stderr is
+discarded for syntax validation, including semantic-validation details. Only
+allowlisted metadata and the process exit code reach console and syntax logs.
+Execution requests are never intercepted or retried by this diagnostic.
+
+The offline diagnostic guards run with
+`node --test tests/E2E/scripts/test_rest_diagnostics.cjs` in addition to the Python
+CI/provisioning guards.
+
 The [GitHub workflow](../../.github/workflows/e2e-tests.yml) is a fork prototype.
 Axelor's existing GitLab pipeline is unchanged. Upstream hosting, target branch,
 CLA status and external-service ownership need separate agreement.

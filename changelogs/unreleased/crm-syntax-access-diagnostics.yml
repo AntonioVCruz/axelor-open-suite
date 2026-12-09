@@ -1,0 +1,7 @@
+---
+title: "CRM: diagnose access failures during browser-check preparation."
+module: axelor-crm
+developer: |
+  Record sanitized syntax-validation HTTP 403 metadata without exposing credentials.
+  Keep textual error hints unconfirmed and stop on denial without resending or
+  changing client identity. Execution requests are never intercepted or retried.
