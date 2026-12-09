@@ -87,6 +87,38 @@ approval. The additional cases and guides are outside the regression globs.
 
 ## Configure protected manual CI
 
+The manual dispatch defaults to hosted syntax validation. While that endpoint is
+under investigation, an owner can explicitly select `local-attestation` to use
+[recorded local validation](evidence/local-syntax-validation.json) for the exact
+two regression cases and ten rules. The runner checks every input hash, the suite
+and case identities, CLI version, successful result, and UTC expiry (at most
+48 hours after validation). Changed, missing, extra or expired inputs stop the
+job before execution. There is no automatic fallback after a hosted denial.
+
+This is operator-attested evidence from a prior authorized local API check, not
+a provider-signed certificate or a hosted credential check. A reviewed update
+must follow a new successful local validation to renew it. The workflow records
+the selected source and evidence hash in its manifest. The normal authenticated
+idle check, execution request, JUnit/case identity checks and cleanup remain in
+place; execution endpoints may still reject the hosted credential. Return to
+`hosted` once support resolves the access problem.
+
+To renew from a trusted checkout, install CLI3.0.0 and set `TESTRIGOR_API_KEY`,
+`TESTRIGOR_SUITE_ID`, and `TESTRIGOR_CASE_IDS` to the authorized local credential,
+suite and exact two-case UUID map. Run:
+
+```bash
+python tests/E2E/scripts/validate-local-syntax.py
+```
+
+This validates without starting browsers. It uses the runner's deterministic
+UUID-resolved case rendering and records both source and resolved-file hashes.
+Review and commit the renewed receipt before selecting `local-attestation`.
+Only a successful validation renews it; a failure preserves the existing receipt.
+For Windows npm shims, pass `--cli-entry` with the installed package's
+`bin/run.js` path. Optional `--evidence` writes a credential-free invocation witness
+to a private path for review; it is not needed by the hosted workflow.
+
 Syntax validation records sanitized HTTP403 metadata and Ray-header presence,
 omitting the response-controlled Ray value.
 A textual mention of1010 is recorded only as an unconfirmed hint; it establishes

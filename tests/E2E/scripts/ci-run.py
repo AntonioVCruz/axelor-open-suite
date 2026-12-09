@@ -2,6 +2,7 @@
 """CI execution/reporting only. Never performs authoritative suite replacement."""
 
 import hashlib
+import datetime
 import json
 import os
 import pathlib
@@ -132,6 +133,15 @@ def retain(report):
     manifest_keys = ("application_revision", "harness_revision", "intended_cases", "expected_case_ids",
                      "suite_id", "target", "input_sha256", "resolved_case_sha256", "scope")
     manifest = {key: source[key] for key in manifest_keys if key in source}
+    preflight = source.get("syntax_preflight", {})
+    if preflight.get("source") == "hosted":
+        manifest["syntax_preflight"] = {"source": "hosted"}
+    elif preflight.get("source") == "local-attestation":
+        require(re.fullmatch(r"[a-f0-9]{64}", preflight.get("evidence_sha256", "")), "Invalid syntax evidence hash")
+        for key in ("validated_at", "expires_at"):
+            require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00", preflight.get(key, "")),
+                    "Invalid retained syntax timestamp")
+        manifest["syntax_preflight"] = {key: preflight[key] for key in ("source", "validated_at", "expires_at", "evidence_sha256")}
     manifest["cli_version"] = "3.0.0"
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     code = exit_data.get("cli_exit")
@@ -229,6 +239,47 @@ def syntax_environment(env):
     return result
 
 
+def resolved_case_text(case, expected):
+    body = {"customSteps": case["customSteps"], "labels": case["labels"], "testCaseUuid": expected[case["name"]]}
+    return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+
+
+def verify_syntax_attestation(suite, expected, resolved, root=REPO, now=None):
+    evidence = root / "tests/E2E/evidence/local-syntax-validation.json"
+    data = json.loads(evidence.read_text(encoding="utf-8"))
+    require(data.get("schema") == 1 and data.get("result") == "passed" and data.get("cli_version") == "3.0.0",
+            "Unrecognized local syntax evidence")
+    require(data.get("suite_id") == suite and data.get("expected_case_ids") == expected,
+            "Local syntax evidence suite/case identity mismatch")
+    issued = datetime.datetime.fromisoformat(data["validated_at"])
+    expires = datetime.datetime.fromisoformat(data["expires_at"])
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    require(issued.utcoffset() == expires.utcoffset() == datetime.timedelta(0), "Syntax evidence must use UTC")
+    require(issued <= now < expires and datetime.timedelta(0) < expires - issued <= datetime.timedelta(hours=48),
+            "Local syntax evidence expired, future-dated or invalid")
+    paths = sorted((root / "tests/E2E/test-cases").glob("*.yaml")) + sorted((root / "tests/E2E/rules").glob("*.txt"))
+    require(len(paths) == 12 and sum(path.suffix == ".yaml" for path in paths) == 2,
+            "Local syntax evidence requires the exact two-case/ten-rule scope")
+    actual = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+    require(actual == data.get("input_sha256"), "Local syntax evidence input inventory/hash mismatch")
+    rendered = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in resolved.glob("*.yaml")}
+    require(len(rendered) == 2 and rendered == data.get("resolved_case_sha256"), "Resolved case hash mismatch")
+    return {"source": "local-attestation", "validated_at": data["validated_at"], "expires_at": data["expires_at"],
+            "evidence_sha256": hashlib.sha256(evidence.read_bytes()).hexdigest()}
+
+
+def syntax_preflight(validation, env, raw, suite, expected, resolved):
+    mode = env.get("AXELOR_E2E_SYNTAX_SOURCE", "hosted")
+    require(mode in ("hosted", "local-attestation"), "Unknown syntax preflight source")
+    if mode == "local-attestation":
+        proof = verify_syntax_attestation(suite, expected, resolved)
+        print("Syntax preflight: matching unexpired local validation evidence; no hosted syntax request", flush=True)
+        return proof
+    require(logged(validation, syntax_environment(env), raw / "syntax.log", syntax_only=True) == 0,
+            "Syntax failed; no run started")
+    return {"source": "hosted"}
+
+
 def main():
     report = pathlib.Path(os.environ["AXELOR_E2E_REPORT_DIR"])
     project, folder = runtime()
@@ -268,21 +319,18 @@ def main():
     resolved = raw / "resolved-cases"
     resolved.mkdir()
     for case in selected:
-        body = {"customSteps": case["customSteps"], "labels": case["labels"],
-                "testCaseUuid": expected[case["name"]]}
-        (resolved / (case["name"] + ".yaml")).write_text(json.dumps(body), encoding="utf-8")
+        (resolved / (case["name"] + ".yaml")).write_text(resolved_case_text(case, expected), encoding="utf-8", newline="\n")
     pattern = (resolved / "*.yaml").as_posix()
     validation = [str(cli), "test-suite", "validate-syntax", suite, "--test-cases-path", pattern,
                   "--rules-path", rules, "--explicit-mutations"]
-    require(logged(validation, syntax_environment(env), raw / "syntax.log", syntax_only=True) == 0,
-            "Syntax failed; no run started")
+    syntax_proof = syntax_preflight(validation, env, raw, suite, expected, resolved)
     require_idle(suite, token)
     url = "http://localhost:18080/axelor-erp/"
     command = [str(cli), "test-suite", "run", suite, "--localhost", "--url", url,
                "--min-port", "44241", "--max-port", "44241", "--test-cases-path", pattern,
                "--rules-path", rules, "--labels", "axelor-crm-regression", "--branch", branch,
                "--commit", commit, "--junit-report-save-path", str(raw / "junit.xml")]
-    manifest = {"application_revision": commit, "harness_revision": head,
+    manifest = {"application_revision": commit, "harness_revision": head, "syntax_preflight": syntax_proof,
                 "intended_cases": [{"name": c["name"], "labels": c["labels"]} for c in selected],
                 "expected_case_ids": expected,
                 "suite_id": suite, "target": url, "cli_version": version,

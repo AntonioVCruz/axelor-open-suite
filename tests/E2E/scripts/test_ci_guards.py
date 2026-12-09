@@ -106,6 +106,9 @@ class CIGuards(unittest.TestCase):
                             "expected_case_ids": EXPECTED, "intended_cases": [{"name": "fixture case"}],
                             "suite_id": "FixtureSuite123", "target": ci_url(), "input_sha256": {},
                             "scope": "branch run", "command": [marker], "password": marker}
+                preflight = ({"source": "hosted"} if passed else {"source": "local-attestation",
+                    "evidence_sha256": "b" * 64, "validated_at": "2026-12-09T00:00:00+00:00", "expires_at": "2026-12-10T00:00:00+00:00"})
+                manifest["syntax_preflight"] = dict(preflight, extra={"secret": marker})
                 (raw / "manifest.json").write_text(json.dumps(manifest))
                 (raw / "cli-exit.json").write_text(json.dumps({"cli_exit": 0 if passed else 1}))
                 if passed:
@@ -125,6 +128,7 @@ class CIGuards(unittest.TestCase):
                     "run-summary.json", "fixture-summary.json",
                 })
                 self.assertNotIn(marker, "".join(p.read_text() for p in files))
+                self.assertEqual(json.loads((report / "retained/manifest.json").read_text())["syntax_preflight"], preflight)
                 tree = ET.parse(report / "retained/junit.xml").getroot()
                 self.assertEqual(bool(tree.findall(".//error")), not passed)
 

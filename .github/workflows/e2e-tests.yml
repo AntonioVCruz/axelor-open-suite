@@ -2,6 +2,14 @@ name: CRM browser E2E (opt-in)
 
 on:
   workflow_dispatch:
+    inputs:
+      syntax_source:
+        description: Syntax preflight (temporary local evidence requires matching unexpired hashes)
+        type: choice
+        default: hosted
+        options:
+          - hosted
+          - local-attestation
 
 permissions:
   contents: read
@@ -106,6 +114,7 @@ jobs:
           TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
           TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
           TESTRIGOR_CASE_IDS: ${{ vars.TESTRIGOR_CASE_IDS }}
+          AXELOR_E2E_SYNTAX_SOURCE: ${{ inputs.syntax_source || 'hosted' }}
         run: python tests/E2E/scripts/ci-run.py
       - name: Construct safe evidence artifacts
         if: always() && steps.credentials.outputs.ready == 'true'

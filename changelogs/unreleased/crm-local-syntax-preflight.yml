@@ -1,0 +1,7 @@
+---
+title: "CRM: allow a bounded local syntax preflight for optional browser checks."
+module: axelor-crm
+developer: |
+  Keep hosted validation as the default. An explicit temporary local-evidence
+  selection requires matching two-case/ten-rule hashes, suite and case identities,
+  a successful CLI 3.0.0 validation, and an expiry of no more than 48 hours.
