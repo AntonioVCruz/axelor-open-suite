@@ -1,0 +1,63 @@
+services:
+  seed:
+    profiles: [setup]
+    image: axelor/app-builder@sha256:23ac8bdab5908f55f52d11a78e784ed7d150d1ad946f1a839bd74e815fe23866
+    entrypoint: [bash, -euo, pipefail, -c]
+    command:
+      - |
+        expected="$$SOURCE_REV:dc50bc5a5c4006c607579bafa18c48564a951d6e"
+        if [ -f /workspace/.e2e-source ]; then
+          test "$$(cat /workspace/.e2e-source)" = "$$expected"
+          exit
+        fi
+        entries=$$(find /workspace -mindepth 1 -maxdepth 1 -print -quit)
+        if [ -n "$$entries" ]; then
+          echo 'Unmarked workspace is populated; preserve it and use a fresh project.' >&2
+          exit 1
+        fi
+        tar -C /seed --exclude=.git \
+          --exclude='./modules/axelor-open-suite/axelor-base/map-viewer/node_modules' \
+          --exclude='./modules/axelor-open-suite/axelor-human-resource/axelor-react-timesheet/node_modules' \
+          -cf - . | tar -C /workspace -xf -
+        printf '%s\n' "$$expected" > /workspace/.e2e-source
+    environment:
+      SOURCE_REV: ${AXELOR_E2E_SOURCE_REV:?Run the installer first}
+    volumes:
+      - ${AXELOR_E2E_WEBAPP:?Run the installer first}:/seed:ro
+      - workspace:/workspace
+  db:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_USER: axelor
+      POSTGRES_DB: axelor
+      POSTGRES_PASSWORD: ${AXELOR_E2E_DB_PASSWORD:?Run the installer first}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U axelor -d axelor"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    image: axelor/app-builder@sha256:23ac8bdab5908f55f52d11a78e784ed7d150d1ad946f1a839bd74e815fe23866
+    working_dir: /workspace
+    entrypoint: [bash]
+    command: [gradlew, --no-daemon, --max-workers=4, run, --config, /config/axelor-config.properties]
+    environment:
+      GRADLE_USER_HOME: /gradle-cache
+      AXELOR_CONFIG_DB_DEFAULT_PASSWORD: ${AXELOR_E2E_DB_PASSWORD:?Run the installer first}
+    ports:
+      - "127.0.0.1:${AXELOR_E2E_PORT:-18080}:8080"
+    volumes:
+      - workspace:/workspace
+      - ${AXELOR_E2E_CONFIG:?Run the installer first}:/config/axelor-config.properties:ro
+      - gradle-cache:/gradle-cache
+      - attachments:/data
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:
+  gradle-cache:
+  attachments:
+  workspace:
