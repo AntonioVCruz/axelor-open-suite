@@ -1,0 +1,5 @@
+click "Search menu..."
+enter "Closed leads" into "Search menu..."
+click "CRM / Leads / Closed leads"
+check that page contains "Closed leads"
+check that page contains "Full name"

@@ -1,0 +1,3 @@
+hold key control
+enter insert
+release key control

@@ -1,0 +1,24 @@
+customSteps: |
+  login
+  crm-open-opened-leads
+  axelor-new-record
+  check that page contains "Contact details"
+  // The view hides the model titles; these are the user-visible placeholders.
+  enter "E2E" into "First name"
+  generate from regex "TRLEAD[A-Z0-9]{12}", then enter into "Name" and save as "leadName"
+  enter "E2E initial enterprise" into "Enterprise name"
+  axelor-save-record
+  check that page contains stored value from "leadName"
+  crm-reopen-test-lead
+  grab value from "Enterprise name" and save it as "reopenedEnterprise"
+  check that stored value "reopenedEnterprise" itself contains "E2E initial enterprise"
+  enter "E2E updated enterprise" into "Enterprise name"
+  axelor-save-record
+  crm-reopen-test-lead
+  grab value from "Enterprise name" and save it as "reopenedEnterprise"
+  check that stored value "reopenedEnterprise" itself contains "E2E updated enterprise"
+  axelor-delete-current-record
+  check that page doesn't contain stored value from "leadName"
+labels:
+  - axelor-crm-lead-persistence
+  - axelor-crm-regression

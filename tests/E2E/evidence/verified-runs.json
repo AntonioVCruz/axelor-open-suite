@@ -1,0 +1,90 @@
+{
+  "recorded_utc": "2026-12-09T12:27:29.522160+00:00",
+  "workflow_url": "https://github.com/AntonioVCruz/axelor-open-suite/actions/runs/48298765643",
+  "workflow_id": 48298765643,
+  "tested_revision": "16dc3b4a132707ffb93f509f5d13afdada99df52",
+  "testrigor_run_id": "KYWmMgyPqrxEYSvWj",
+  "suite_id": "jrwzLKHc8JP2oAQyW",
+  "syntax_source": "hosted",
+  "cli_version": "3.0.0",
+  "cli_exit": 0,
+  "junit": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "flows": [
+    {
+      "name": "TC-01 lead edits persist after reopening",
+      "status": "Passed",
+      "flow_status": "Passed",
+      "warnings": 0,
+      "active_errors": 0,
+      "case_uuid": "c1e5dacc-a069-4d3a-b07d-af22ee83ff5e",
+      "flow_uuid": "4001a780-5aa3-4fd3-8e32-30b433197851"
+    },
+    {
+      "name": "TC-02 loss requires a reason and reset reopens the lead",
+      "status": "Passed",
+      "flow_status": "Passed",
+      "warnings": 0,
+      "active_errors": 0,
+      "case_uuid": "9c3faaea-0af6-46cd-9aca-070afab5f6e6",
+      "flow_uuid": "efb46f4c-663f-446c-bd6c-faebd0a09eac"
+    }
+  ],
+  "fixture_counts": {
+    "before": {
+      "crm_lead": 0,
+      "crm_lost_reason": 0,
+      "base_partner": 0,
+      "ical_event": 0,
+      "crm_opportunity": 0
+    },
+    "after": {
+      "crm_lead": 0,
+      "crm_lost_reason": 0,
+      "base_partner": 0,
+      "ical_event": 0,
+      "crm_opportunity": 0
+    }
+  },
+  "saved_root_content_unchanged": {
+    "cases": 8,
+    "rules": 20
+  },
+  "access_blocker": "Cleared in this retry after the owner reset the credential; previous denial cause unproven",
+  "input_sha256": {
+    "tests/E2E/compose.yaml": "9fe4fd436335bd55b8a170b0abb670e7a9999738e3a8ebe1749dab3441f878ea",
+    "tests/E2E/test-cases/TC-02 loss requires a reason and reset reopens the lead.yaml": "6911bd52868c78a76b1e0d069969bda15d1e9d3501a261df7d04a023598b52d9",
+    "tests/E2E/test-cases/TC-01 lead edits persist after reopening.yaml": "bd168e3e129c0777a4a9e49a39e514a84406733c00b71fc88c987da2de124897",
+    "tests/E2E/rules/axelor-return-to-list.txt": "863b09138d871b66cf2494f7f350378f14bafa8445722f851ae76295d06982dc",
+    "tests/E2E/rules/axelor-delete-current-record.txt": "cdc62d08964641274856a7b98e63b77a02b9c44f96164f863d67c3e39b81afba",
+    "tests/E2E/rules/axelor-save-record.txt": "f98811013bd6e599ff010013d523213f52b6fcce63b597824ef7079bc7527c5f",
+    "tests/E2E/rules/crm-open-closed-leads.txt": "52ade83bd5b19c5e7ad790f4a3e5189677537a57c970ac5246d4f4e367d10ca6",
+    "tests/E2E/rules/crm-open-lost-reasons.txt": "daca44130de2cbcddd997407998b31831fd41b32ad590f6c58da728d2d8d383f",
+    "tests/E2E/rules/axelor-edit-record.txt": "7c773e08daa3d4b615d4884d64cbca185600cb91f8de816e2a81807ef3e1fe19",
+    "tests/E2E/rules/crm-open-opened-leads.txt": "88d056bf7143a1c01e99931174626c9b5b6bc05d91c811fb7305310aca237c32",
+    "tests/E2E/rules/axelor-new-record.txt": "382dd43984558a88ed97f721940c52549828e43faecb1cb4b17b62413275e9a6",
+    "tests/E2E/rules/crm-reopen-test-lead.txt": "942058992d0d9fa5ffaee2b80b7c18488691b0e47cec0c53884aa4794f021ebc",
+    "tests/E2E/rules/crm-search-opened-leads.txt": "2c28a884dabb6de10468ff7edfb5de3aa0fa4ea282855a9090157ed784f39bc5",
+    "tests/E2E/scripts/test_ci_guards.py": "cf965cce7e6f33c919f67b1b67e07c3aa01a2dbbdd23522a70864b654401c4bf",
+    "tests/E2E/scripts/ci-run.py": "952e9f12f4c4331af3a93731aeffe4e0e39cb6a19132b5d2ebfa18b68e199930",
+    "tests/E2E/scripts/provision-crm.py": "aedfa70bdf7b8d0a6b59668a3b88a11b7c496c19c31702ff6200f30593bf7448",
+    "tests/E2E/scripts/test_workflow_guards.py": "a37badc720019c308c3b572a84c338217ad4a89ae56cc7e4d4b05f58e7b0bd67",
+    "tests/E2E/scripts/test_bootstrap_guards.py": "13c61191305239586dac53db1732ed0d92e2c830bcb6c0784fb4776d29b91c42",
+    "tests/E2E/scripts/test_fixture_guards.py": "8b361c5ccef04fa59e37b98e74114c73321ae37822577507007432a44904aa41",
+    "tests/E2E/scripts/install-axelor.sh": "c1a358c5466b9834033dd9793487c3331ea784e8a86ce3e9b5cfda837119522b"
+  },
+  "resolved_case_sha256": {
+    "TC-02 loss requires a reason and reset reopens the lead.yaml": "cb3c9f44de6fa1e344597bf4872f243ef5dc6a3263254a61cbbab6903754c187",
+    "TC-01 lead edits persist after reopening.yaml": "bc41625d27c852da9ead0a67777740501cb61629063b6b9f596cfeb36e08b3a4"
+  },
+  "limits": [
+    "Two regression cases on English AOS9.1.10; not an eight-case reliability claim",
+    "Tested revision is the pre-trim package; final edits have local checks only",
+    "No Axelor9.2.3, upstream development-branch or native Java test claim"
+  ],
+  "hash_scope": "Selected historical execution inputs; full run manifest is available with workflow artifacts"
+}

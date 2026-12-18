@@ -1,0 +1,8 @@
+axelor-return-to-list
+check that page contains "Opened leads"
+check that page contains "Full name"
+click stored value "leadName"
+axelor-edit-record
+check that page contains "Contact details"
+grab value from input "Name" and save it as "reopenedLeadName"
+check that stored value "reopenedLeadName" itself contains stored value from "leadName"

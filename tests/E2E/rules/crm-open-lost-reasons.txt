@@ -1,0 +1,6 @@
+click "Search menu..."
+enter "Lost reasons" into "Search menu..."
+click "CRM / Configuration / Lost reasons"
+axelor-return-to-list
+check that page contains "Lost reasons"
+check that page contains "Name"

@@ -1,0 +1,7 @@
+---
+title: "CRM: add optional browser checks for lead updates, loss and reopening."
+module: axelor-crm
+developer: |
+  Add two testRigor regression cases, reusable steps and an isolated English CRM
+  fixture. Manual GitHub Actions execution requires an explicitly configured
+  dedicated suite and environment credential. The GitLab pipeline is unchanged.

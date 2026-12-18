@@ -1,0 +1,3 @@
+hold key alt
+enter f
+release key alt

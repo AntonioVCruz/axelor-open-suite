@@ -1,0 +1,8 @@
+check that page contains "CRM"
+click exactly "CRM"
+check that page contains "Leads"
+click exactly "Leads"
+check that page contains "Opened leads"
+click "Opened leads"
+click "Grid"
+check that page contains "Full name"
